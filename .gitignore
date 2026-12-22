@@ -1,0 +1,19 @@
+# Dados brutos (CSVs grandes da Olist ficam só na máquina local)
+*.csv
+*.db
+*.sqlite
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Credenciais e variáveis de ambiente (nunca subir senhas do PostgreSQL)
+.env
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.vscode/
