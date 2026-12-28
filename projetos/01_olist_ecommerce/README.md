@@ -59,7 +59,46 @@ Validação realizada no banco `olist_portfolio` após a ingestão completa:
 ## Troubleshooting durante a ingestão (pgAdmin 4)
 - **Erro `valor muito longo para tipo character(2)` em `sellers`:** ocorreu porque a opção **Header** não foi ativada no *Import/Export Data*, fazendo o `psql` tentar gravar o cabeçalho `"seller_state"` na primeira linha. A correção foi habilitar **Header: Yes** no formato `csv`, encoding `UTF8` e delimitador `,`.
 
+## Análise de receita, frete e SLA (`02_receita_frete_sla.sql`)
+
+Escopo: **96.470 pedidos** com status `delivered` e `order_delivered_customer_date` preenchida (descontados os 8 pedidos sem data de entrega).
+
+### 1. Visão geral
+- **Receita de produtos:** R$ 13.220.248,93
+- **Total de frete:** R$ 2.198.145,90
+- **Receita bruta total (produtos + frete):** R$ 15.418.394,83
+- **Ticket médio:** R$ 159,83
+- **Peso do frete no total:** 14,26%
+
+### 2. Top 10 estados por receita de produtos
+
+| Estado | Pedidos | Receita produtos | Frete médio / item | % Frete |
+| :--- | ---: | ---: | ---: | ---: |
+| SP | 40.494 | 5.066.562,98 | 15,11 | 12,17% |
+| RJ | 12.350 | 1.759.651,13 | 20,91 | 14,39% |
+| MG | 11.354 | 1.552.481,83 | 20,63 | 14,65% |
+| RS | 5.344 | 728.718,47 | 21,61 | 15,39% |
+| PR | 4.923 | 666.063,51 | 20,47 | 14,79% |
+| SC | 3.546 | 507.012,13 | 21,51 | 14,81% |
+| BA | 3.256 | 493.584,14 | 26,49 | 16,50% |
+| DF | 2.080 | 296.498,41 | 21,07 | 14,34% |
+| GO | 1.957 | 282.836,70 | 22,56 | 15,37% |
+| ES | 1.995 | 268.643,45 | 22,03 | 15,43% |
+
+- **Insight logístico:** SP concentra o maior volume e o menor peso relativo de frete (12,17%), enquanto estados mais distantes — como a BA (16,50% e frete médio de R$ 26,49) — sofrem maior fricção logística.
+
+### 3. SLA de entrega vs. avaliação (`review_score`)
+
+| Status de entrega | Pedidos | % Pedidos | Média de dias | Nota média (`review_score`) |
+| :--- | ---: | ---: | ---: | ---: |
+| No prazo | 88.644 | 91,89% | 10,4 | 4,29 |
+| Atrasado | 7.826 | 8,11% | 31,1 | 2,57 |
+
+- **Impacto do atraso:** os atrasos afetam 8,11% das entregas, quase triplicam o tempo médio até o cliente (10,4 → 31,1 dias) e derrubam a avaliação média em **1,72 ponto** (4,29 → 2,57).
+- **Nota técnica:** na consulta de SLA, o `LEFT JOIN` com `order_reviews` pode gerar linhas duplicadas caso um pedido tenha mais de uma avaliação; a checagem de unicidade de `order_id` em `order_reviews` fica mapeada como validação complementar.
+
 ## Próximos passos
 - [x] Executar e documentar `queries/01_exploracao_inicial.sql`.
-- [ ] Criar `queries/02_receita_frete_sla.sql` (receita, ticket médio e impacto do frete por estado/categoria).
-- [ ] Analisar SLA de entrega (prazo estimado vs. data real) e relação com `review_score`.
+- [x] Criar e documentar `queries/02_receita_frete_sla.sql` (receita, frete e SLA vs. `review_score`).
+- [ ] Criar `queries/03_categorias_e_clientes.sql` (top categorias com `COALESCE`, taxa de recompra por `customer_unique_id` e sazonalidade mensal).
+
